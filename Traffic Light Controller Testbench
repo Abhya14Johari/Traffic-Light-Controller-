@@ -1,0 +1,48 @@
+`timescale 1ns / 1ps
+
+module Traffic_Light_Controller_tb;
+
+reg clk;
+reg rst;
+
+wire [2:0] light_M1;
+wire [2:0] light_S;
+wire [2:0] light_MT;
+wire [2:0] light_M2;
+
+// Instantiate DUT
+Traffic_Light_Controller dut (
+    .clk(clk),
+    .rst(rst),
+    .light_M1(light_M1),
+    .light_S(light_S),
+    .light_MT(light_MT),
+    .light_M2(light_M2)
+);
+
+// Clock generation (10ns period)
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+
+// Stimulus
+initial begin
+    // Apply reset
+    rst = 1;
+    #20;
+    rst = 0;
+
+    // Run simulation long enough
+    #1000;
+
+    $finish;
+end
+
+// Monitor values (very useful for debugging)
+initial begin
+    $monitor("Time=%0t | State=%0d | M1=%b M2=%b MT=%b S=%b",
+              $time, dut.ps, light_M1, light_M2, light_MT, light_S);
+end
+
+endmodule
